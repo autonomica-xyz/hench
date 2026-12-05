@@ -12,10 +12,16 @@ def appVersionName = "0.1.0"
 // The old `base { archivesName }` block is gone: AGP 9 does not register the
 // `base` extension, and archive naming never affected the APK name anyway.
 
+// Key comes from the BREEZ_API_KEY env var (CI secret) or an optional
+// gitignored breez.txt at the repo root, whichever is set.
 def loadBundledBreezApiKey = {
     def bundledKeyFile = rootProject.file('breez.txt')
     if (!bundledKeyFile.exists()) {
-        throw new GradleException("Missing breez.txt at repository root; hench APK requires a bundled Breez Spark API key")
+        def envKey = (System.getenv('BREEZ_API_KEY') ?: '').trim()
+        if (envKey.isEmpty()) {
+            throw new GradleException("No Breez Spark API key: set BREEZ_API_KEY or create breez.txt at the repository root")
+        }
+        return envKey
     }
 
     def line = bundledKeyFile.readLines()
@@ -24,7 +30,6 @@ def loadBundledBreezApiKey = {
     if (line == null || line.isEmpty()) {
         throw new GradleException("breez.txt is empty; hench APK requires a bundled Breez Spark API key")
     }
-
     if (line.startsWith('BREEZ_API_KEY=')) {
         line = line.substring('BREEZ_API_KEY='.length()).trim()
     }
@@ -74,6 +79,24 @@ android {
         }
     }
 
+    // Release signing is opt-in: CI provides the keystore base64-encoded in
+    // HENCH_KEYSTORE_B64; without it assembleRelease yields an unsigned APK.
+    def keystoreB64 = System.getenv('HENCH_KEYSTORE_B64')
+    if (keystoreB64) {
+        def keystoreFile = rootProject.file('build/release.keystore')
+        keystoreFile.parentFile.mkdirs()
+        keystoreFile.bytes = keystoreB64.decodeBase64()
+        signingConfigs {
+            release {
+                storeFile = keystoreFile
+                storePassword = System.getenv('HENCH_KEYSTORE_PASSWORD')
+                keyAlias = System.getenv('HENCH_KEY_ALIAS')
+                keyPassword = System.getenv('HENCH_KEY_PASSWORD')
+            }
+        }
+        buildTypes.release.signingConfig = signingConfigs.release
+    }
+
     buildFeatures {
         buildConfig = true
     }
@@ -92,17 +115,6 @@ android {
             // YoutubeDL library initializes Python/FFmpeg by reading .zip.so files
             // from nativeLibraryDir (not assets). Keep them extracted to disk.
             useLegacyPackaging = true
-            keepDebugSymbols += [
-                    '**/libbreez_sdk_spark_bindings.so',
-                    '**/libcontextvm_ffi.so',
-                    '**/libffmpeg.so',
-                    '**/libffmpeg.zip.so',
-                    '**/libffprobe.so',
-                    '**/libjnidispatch.so',
-                    '**/libpython.so',
-                    '**/libpython.zip.so',
-                    '**/libqjs.so',
-            ]
         }
     }
 

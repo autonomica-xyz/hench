@@ -1,0 +1,95 @@
+name: Android release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# A cold run compiles ffmpeg twice inside the Termux builder image.
+timeout-minutes: 180
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  BREEZ_API_KEY: ${{ secrets.BREEZ_API_KEY }}
+  # Optional: when set, the APK is signed and installable; otherwise it is unsigned.
+  HENCH_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+  HENCH_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+  HENCH_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+  HENCH_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # 28.2.13676358 is also AGP 9.5.1's default NDK, which strips the native libs.
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platforms;android-37 build-tools;37.0.0 ndk;28.2.13676358'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Gitignored AARs the Gradle build depends on; rebuilt only when the recipes change.
+      - name: Restore native runtime AARs
+        id: native-aars
+        uses: actions/cache@v6
+        with:
+          path: |
+            libs/hench-ffmpeg-runtime.aar
+            libs/hench-python-runtime.aar
+          key: native-aars-${{ hashFiles('native-python/**', 'native-ffmpeg/**') }}
+
+      - name: Install native build tools
+        if: steps.native-aars.outputs.cache-hit != 'true'
+        run: sudo apt-get update && sudo apt-get install -y binutils unzip zip build-essential patch
+
+      - name: Build patched ffmpeg debs
+        if: steps.native-aars.outputs.cache-hit != 'true'
+        run: native-ffmpeg/build-ffmpeg-deb.sh
+
+      - name: Build ffmpeg runtime AAR
+        if: steps.native-aars.outputs.cache-hit != 'true'
+        run: native-ffmpeg/build-ffmpeg-aar.sh
+
+      - name: Build python runtime AAR
+        if: steps.native-aars.outputs.cache-hit != 'true'
+        run: native-python/build-runtime.sh
+
+      - name: Build release APK
+        run: ./gradlew assembleRelease
+
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          for apk in build/outputs/apk/release/*.apk; do
+            suffix=""
+            [[ "$apk" == *unsigned* ]] && suffix="-unsigned"
+            cp "$apk" "dist/hench-${GITHUB_REF_NAME}${suffix}.apk"
+          done
+          (cd dist && sha256sum *.apk > SHA256SUMS)
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hench-${{ github.ref_name }}
+          path: dist/*
+
+      - name: GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*
+          generate_release_notes: true

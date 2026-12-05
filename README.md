@@ -87,9 +87,10 @@ Everything runs on the phone — no server to rent, no account to create.
 Source: <https://github.com/autonomica-xyz/hench>
 
 Building requires JDK 17+ and Android SDK API 37 / build-tools 37.0.0. The build embeds a
-Breez Spark API key from `breez.txt` at the repo root (gitignored; either a
-bare key or `BREEZ_API_KEY=...`). Provision that file with your own Breez
-key — never commit or print it:
+Breez Spark API key, taken from the `BREEZ_API_KEY` environment variable (CI
+secret) or, if unset, from a gitignored `breez.txt` at the repo root (either a
+bare key or `BREEZ_API_KEY=...`). Use your own Breez key — never commit or
+print it:
 
 ```bash
 ./gradlew assembleRelease
