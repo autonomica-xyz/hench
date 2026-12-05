@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reproduce src/main/assets/python-packages/curl_cffi_arm64.zip for the pinned
-# CPython 3.14.6 runtime (native-python AAR). See README.md.
+# CPython 3.14.10 runtime (native-python AAR). See README.md.
 #
 # SECURITY REBUILD (2026-10-18): the official curl_cffi 0.16.3 Android wheel
 # embeds libcurl-impersonate 2.2.2 = curl 8.21.0 with 33 published CVEs,
@@ -24,7 +24,7 @@ CURL_CFFI_VER=0.16.3                    # package files + version metadata
 IMPERSONATE_VER=2.2.3                   # build baseline: embeds curl 8.22.0
 CFFI_VER=2.1.1
 CERTIFI_VER=2026.7.22
-# pinned Python 3.14.6 android prefix (parent-owned):
+# pinned Python 3.14.10 android prefix (parent-owned):
 #   native-python/out/aarch64/usr - aarch64 for arm64-v8a
 PYPREFIX="${PYPREFIX:-$(pwd)/../native-python/out/aarch64/usr}"
 WORK="$(pwd)/work"; OUT="$(pwd)/out"

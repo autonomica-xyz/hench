@@ -20,11 +20,11 @@ Android NDK (auto-detected; quickjs only).
 
 ## How
 
-- **Python graph**: Termux `termux-main` **prebuilt** debs — python 3.14.6-1,
-  openssl 3.6.5, sqlite 3.54.1, zlib 1.3.2, xz 5.8.4, expat 2.9.0, bzip2
-  1.0.8, libffi 3.8.0, zstd 1.5.7, ncurses, readline, gdbm, libcrypt,
+- **Python graph**: Termux `termux-main` **prebuilt** debs — python 3.14.10-2,
+  openssl 3.6.5, sqlite 3.54.1-2, zlib 1.4, xz 5.8.5, expat 2.11.0, bzip2
+  1.0.8, libffi 3.8.3, zstd 1.6.0, ncurses, readline, gdbm, libcrypt,
   libandroid-{support,posix-semaphore,execinfo}, libiconv, libc++ 30,
-  ca-certificates 2026.09.25 — sha256-pinned in `debs-arm64.txt` /
+  ca-certificates 2026.12.03 — sha256-pinned in `debs-arm64.txt` /
   `debs-x86_64.txt` (identical provenance to `native-ffmpeg`). No
   cross-compile: these are the same binaries termux ships today. The stock
   runtime also ran under the termux RUNPATH; the wrapper sets PYTHONHOME and
@@ -33,7 +33,7 @@ Android NDK (auto-detected; quickjs only).
   curl_cffi extension in `native-curl/`. `PythonPackageManager` installs the
   matching cpython-314 backend and records each package update independently.
 - **Bundled site-packages**: Mutagen 1.48.1 from its verified upstream wheel;
-  Cryptodomex 3.24.1 from pinned Termux packages for each ABI. The original
+  Cryptodomex 3.24.2 from pinned Termux packages for each ABI. The original
   runtime's stale copies are not reused.
 - **QuickJS**: bellard `quickjs-2026-06-04` (sha256-pinned), built on the host
   with NDK clang → `libqjs.so` + `usr/lib/quickjs/libquickjs.a`.
@@ -51,9 +51,9 @@ that the new zip size differs from stock (re-extraction is guaranteed).
 Pixel checks exercised Python/package imports, AES, HTTPS and QuickJS BigInt.
 The x86_64 build passes structural checks but has not been exercised on a device.
 
-Expat 2.9.0 still has an upstream CPU-denial-of-service issue
-([CVE-2025-66382](https://github.com/libexpat/libexpat/issues/1076)) with no
-available fix. Job subprocess timeouts limit its impact; this runtime is not
+Expat 2.11.0: upstream's tracking issue for a CPU-denial-of-service
+vulnerability ([CVE-2025-66382](https://github.com/libexpat/libexpat/issues/1076))
+is still open. Job subprocess timeouts limit its impact; this runtime is not
 claimed to be free of every published vulnerability.
 
 ## Outputs

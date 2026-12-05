@@ -2,7 +2,7 @@
 
 `build-curl-cffi.sh` builds the arm64 Python package installed from
 `src/main/assets/python-packages/curl_cffi_arm64.zip`. It matches the pinned
-CPython 3.14.6 runtime in `native-python/`; x86_64 impersonation is not bundled.
+CPython 3.14.10 runtime in `native-python/`; x86_64 impersonation is not bundled.
 
 The official curl_cffi 0.16.3 Android wheel still embeds curl 8.21.0, including
 [CVE-2026-92392](https://curl.se/docs/CVE-2026-92392.html), an HTTP/2 upload

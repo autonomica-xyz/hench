@@ -40,7 +40,7 @@ QUICKJS_VERSION=2026-06-04
 QUICKJS_SHA256=b376e839b322978313d929fd20663b11ba58b75df5a46c126dd19ea2fa70ad2a
 PREFIX="data/data/com.termux/files/usr"      # inside every termux deb
 PY_MINOR=3.14
-PYTHON_VER=3.14.6
+PYTHON_VER=3.14.10
 
 # ---- NDK (quickjs only) ------------------------------------------------------
 NDK="${NDK:-${ANDROID_NDK_HOME:-}}"
