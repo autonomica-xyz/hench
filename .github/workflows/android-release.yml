@@ -10,9 +10,6 @@ on:
 permissions:
   contents: write
 
-# A cold run compiles ffmpeg twice inside the Termux builder image.
-timeout-minutes: 180
-
 defaults:
   run:
     shell: bash
@@ -28,6 +25,8 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # A cold run compiles ffmpeg twice inside the Termux builder image.
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
 
