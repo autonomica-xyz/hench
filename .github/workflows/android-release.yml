@@ -25,7 +25,7 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
-    # A cold run compiles ffmpeg twice inside the Termux builder image.
+    # A cold run compiles ffmpeg twice inside the Termux builder image (~70 min on a hosted runner).
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
@@ -45,12 +45,13 @@ jobs:
       # Gitignored AARs the Gradle build depends on; rebuilt only when the recipes change.
       - name: Restore native runtime AARs
         id: native-aars
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: |
             libs/hench-ffmpeg-runtime.aar
             libs/hench-python-runtime.aar
-          key: native-aars-${{ hashFiles('native-python/**', 'native-ffmpeg/**') }}
+          key: native-aars-${{ hashFiles('native-python/build-runtime.sh', 'native-python/debs-*.txt', 'native-ffmpeg/build-ffmpeg-*.sh', 'native-ffmpeg/debs-*.txt', 'native-ffmpeg/patches/**') }}
+          lookup-only: true
 
       - name: Install native build tools
         if: steps.native-aars.outputs.cache-hit != 'true'
@@ -68,15 +69,26 @@ jobs:
         if: steps.native-aars.outputs.cache-hit != 'true'
         run: native-python/build-runtime.sh
 
+      # Saved before Gradle so a downstream failure doesn't repeat the native rebuild.
+      - name: Save native runtime AARs
+        if: steps.native-aars.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            libs/hench-ffmpeg-runtime.aar
+            libs/hench-python-runtime.aar
+          key: native-aars-${{ hashFiles('native-python/build-runtime.sh', 'native-python/debs-*.txt', 'native-ffmpeg/build-ffmpeg-*.sh', 'native-ffmpeg/debs-*.txt', 'native-ffmpeg/patches/**') }}
+
       - name: Build release APK
         run: ./gradlew assembleRelease
 
       - name: Collect APK
         run: |
+          # AGP gives an unsigned release APK the same file name as a signed one.
+          suffix=""
+          [ -z "$HENCH_KEYSTORE_B64" ] && suffix="-unsigned"
           mkdir -p dist
           for apk in build/outputs/apk/release/*.apk; do
-            suffix=""
-            [[ "$apk" == *unsigned* ]] && suffix="-unsigned"
             cp "$apk" "dist/hench-${GITHUB_REF_NAME}${suffix}.apk"
           done
           (cd dist && sha256sum *.apk > SHA256SUMS)
