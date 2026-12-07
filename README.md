@@ -96,6 +96,11 @@ print it:
 ./gradlew assembleRelease
 ```
 
+GitHub Actions builds a release APK on every push to `main` and publishes each
+`v*` tag as a release (`.github/workflows/android-release.yml`). Releases are
+unsigned until the `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` repository secrets are set.
+
 Build the local native AARs before Gradle: follow `native-python/`,
 `native-curl/`, `native-ffmpeg/`, `native-spark/`, and `native/`. Their pinned
 inputs and patches replace vulnerable payloads embedded in the published
