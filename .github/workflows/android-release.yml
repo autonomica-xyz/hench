@@ -50,7 +50,6 @@ jobs:
             libs/hench-ffmpeg-runtime.aar
             libs/hench-python-runtime.aar
           key: native-aars-${{ hashFiles('native-python/build-runtime.sh', 'native-python/debs-*.txt', 'native-ffmpeg/build-ffmpeg-aar.sh', 'native-ffmpeg/debs-*.txt') }}
-          lookup-only: true
 
       - name: Install native build tools
         if: steps.native-aars.outputs.cache-hit != 'true'
