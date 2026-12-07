@@ -13,9 +13,10 @@ youtubedl-android (Java wrappers: library/ffmpeg/common, version 0.18.1)
     License: GPL-3.0
     Source: https://github.com/yausername/youtubedl-android (tag 0.18.1)
 
-FFmpeg 9.0.2 (libffmpeg.so / libffprobe.so)
-    Local backports: f5d4fd186c68 (RTSP redirect bound) and
-    a7b20ee10335 (sample-rate validation), recorded in native-ffmpeg/.
+FFmpeg 9.1 (libffmpeg.so / libffprobe.so)
+    Termux termux-main prebuilt package; includes the upstream fixes
+    f5d4fd186c68 (RTSP redirect bound, CVE-2026-107696) and a7b20ee10335
+    (sample-rate validation).
     License: GPL-3.0 — the shipped build is configured with
     --enable-gpl --enable-version3 (Termux Android build, termux-main).
     Source: https://ffmpeg.org/releases/ ; build recipe and pinned deb

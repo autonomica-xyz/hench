@@ -1,7 +1,7 @@
-# package	version	deb-path	sha256  (termux-main stable repo; snapshot 2026-10-18, superseded rows re-pinned 2026-12-05)
+# package	version	deb-path	sha256  (termux-main stable repo, snapshot 2026-12-07)
 brotli	1.2.1	pool/main/b/brotli/brotli_1.2.1_aarch64.deb	4fba29438b2b44f8470d52173b4548e938542dc2fc632f8699be5a284cbb9485
 ca-certificates	1:2026.12.03	pool/main/c/ca-certificates/ca-certificates_1:2026.12.03_all.deb	88f0589eed0543064cf74b3c327e5dfe17a83dd00081e285c778872fddce7540
-ffmpeg	9.0.2	pool/main/f/ffmpeg/ffmpeg_9.0.2_aarch64.deb	3cdde6ab05ad6fab1cbee7addce41e2eeaa4a1e5bcb753f17632e67077edc5b8
+ffmpeg	9.1-3	pool/main/f/ffmpeg/ffmpeg_9.1-3_aarch64.deb	ff0fd35ff40a328f3bf6e51d0f7b635ff5f2134d3fe0ab352117edb5e0dfedb9
 fftw	3.3.11	pool/main/f/fftw/fftw_3.3.11_aarch64.deb	0a5140986bbfc69dbfa8f939f78521fb3dc02a193b6c822b7218dae44d99ffd5
 fontconfig	2.18.4	pool/main/f/fontconfig/fontconfig_2.18.4_aarch64.deb	c0e36ace6e698259bb362925f377e0c3d728079ee124d7c3655de6900da43b10
 freetype	2.15.0	pool/main/f/freetype/freetype_2.15.0_aarch64.deb	fe217807b22aa40029874eb1d9e01b89a01b5f1e4f0556c4de9c8e83c4db4256
@@ -27,6 +27,7 @@ libbz2	1.0.8-8	pool/main/libb/libbz2/libbz2_1.0.8-8_aarch64.deb	4335d7f060650b0a
 libc++	30	pool/main/libc/libc++/libc++_30_aarch64.deb	53d0b84a7ba7459024257cb94d5b136fe13ef858567f65a8064b35950799f2ca
 libcairo	1.18.6	pool/main/libc/libcairo/libcairo_1.18.6_aarch64.deb	c2caebbd7a5e2c778729868fdbae54f87a324cccb5ad254bcae050a412d9cd57
 libcrypt	0.2-6	pool/main/libc/libcrypt/libcrypt_0.2-6_aarch64.deb	6c283eed576b98cc3568f99638156f8588f77d979579d03bef8683d6eb8601e1
+libcurl	8.23.0	pool/main/libc/libcurl/libcurl_8.23.0_aarch64.deb	2011bb9709261bb3d5ecaa6672faa333be14cf48ad4af37031e3e365309557ac
 libdav1d	1.5.5	pool/main/libd/libdav1d/libdav1d_1.5.5_aarch64.deb	18716edc2e9caf2e71a6be7702e66517fbc069b8e24d6a7b6fa00bda6e6d241b
 libdrm	2.4.134	pool/main/libd/libdrm/libdrm_2.4.134_aarch64.deb	0cbe82140cf325c15473fbf53a3711fc7a2fb88e36a3eea58a3267c461ab4a17
 libdvdnav	7.0.0	pool/main/libd/libdvdnav/libdvdnav_7.0.0_aarch64.deb	fd8509a88b5966cdadf9925b2687e50c31d796e773cb326e651e76c0a3b16958
@@ -44,6 +45,9 @@ liblzo	2.10-5	pool/main/libl/liblzo/liblzo_2.10-5_aarch64.deb	b8a6d232d592dcd652
 libmp3lame	4.0-1	pool/main/libm/libmp3lame/libmp3lame_4.0-1_aarch64.deb	59f70ad8885578063bcbea3b11e74fb69e2416ca036b47aa255c1fa4f074565e
 libmpg123	1.33.7	pool/main/libm/libmpg123/libmpg123_1.33.7_aarch64.deb	883b104faae53820b2e758363300ccf99e28f627a263d766af61ae07b73b07b3
 libmysofa	1.3.5	pool/main/libm/libmysofa/libmysofa_1.3.5_aarch64.deb	b083050d4bc0bd11db0f73382ae3db8c5dc352520b78aaa44f150d87cff80215
+libnghttp2	1.71.0	pool/main/libn/libnghttp2/libnghttp2_1.71.0_aarch64.deb	ae33e7b21e0636be8686b9b13a20e31267f047f69cb26b4befd70c9a9bae221e
+libnghttp3	1.19.0	pool/main/libn/libnghttp3/libnghttp3_1.19.0_aarch64.deb	8bb6fa31f9281cd48047ec9a571cadf153538f5b38f0203ad7a4e221344b14a6
+libngtcp2	1.26.0	pool/main/libn/libngtcp2/libngtcp2_1.26.0_aarch64.deb	8225ecde58104ef5aa234fa54a1bea5051a8a9ef2937e5ba996b3e8dda68c8eb
 libogg	1.3.6-1	pool/main/libo/libogg/libogg_1.3.6-1_aarch64.deb	4f1700a532f251ad3600f44f88cd764f1f6b0542d3343391117944b47a92802d
 libopencore-amr	0.1.6-1	pool/main/libo/libopencore-amr/libopencore-amr_0.1.6-1_aarch64.deb	8ad25c12b892d56e85a21517d814146109fea7865b2548b8637743d7d6e0fee2
 libopenmpt	0.8.10	pool/main/libo/libopenmpt/libopenmpt_0.8.10_aarch64.deb	ffbd8d03f0f4ca21aefdd5777d133a0b2ddafb44697f1c386e977fb048362235
@@ -57,6 +61,7 @@ libsndfile	1.2.2-3	pool/main/libs/libsndfile/libsndfile_1.2.2-3_aarch64.deb	1e1f
 libsodium	1.0.22-1	pool/main/libs/libsodium/libsodium_1.0.22-1_aarch64.deb	a9fbbc3a7a5a2a0f514474ee706d49b576ac09268b87142a3690edb9f5f3643d
 libsoxr	0.1.3-8	pool/main/libs/libsoxr/libsoxr_0.1.3-8_aarch64.deb	a1c5f66aae3b9900e9a492b43901b2b98586870c7905feb9f3c835cc9af464be
 libsqlite	3.54.1-2	pool/main/libs/libsqlite/libsqlite_3.54.1-2_aarch64.deb	3f6368dbaa1faf4d6edf2844f6312d5eea25ebf1aea5912bd5cf622f7cb0083c
+libssh2	1.11.1-2	pool/main/libs/libssh2/libssh2_1.11.1-2_aarch64.deb	1add4e0a926b848814e7e2f1817ea28b123c54cabd5bbc4e5cfd65291cbad84e
 libsrt	1.5.7	pool/main/libs/libsrt/libsrt_1.5.7_aarch64.deb	6199d01dd9d1630a32c220f7fdb9bca958adbd7062f90e9bfc010cf75fdef07a
 libssh	0.12.2	pool/main/libs/libssh/libssh_0.12.2_aarch64.deb	05cfb1d6f70e9b316f1eac7a5ec9139f884e644d6d91e668e9ca49716aad8ff0
 libtheora	1.2.0-1	pool/main/libt/libtheora/libtheora_1.2.0-1_aarch64.deb	9d4582f14f71df7a48101ee05297a57a898654ead55ef10ca4d73e254151b1e8

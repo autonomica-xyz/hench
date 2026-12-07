@@ -1,18 +1,17 @@
 #!/usr/bin/env bash
 # Reproduce hench/libs/hench-ffmpeg-runtime.aar: the youtubedl-android ffmpeg
-# AAR rebuilt from pinned native inputs and selected security backports.
+# AAR rebuilt from pinned native inputs.
 #
 # What this replaces: io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1
 # embeds FFmpeg 7.1.1 + GnuTLS 3.8.10, libssh 0.11.3, libsrt 1.5.4, libaom
 # 3.13.1, dav1d 1.5.1, libvpx 1.15.2, libpng 1.6.50, harfbuzz 11.5.1, ... —
 # the embedded graph is old even though the wrapper is current.
 #
-# New inputs: Termux packages.termux.dev apt stable repo, ffmpeg 9.0.2
-# (latest upstream release; recipe: termux/termux-packages
-# packages/ffmpeg/build.sh @ 6ca3c4716a8640622de2ae42d035e5c97a519739,
-# source tarball ffmpeg-9.0.2.tar.xz sha256
-# 8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e,
-# license GPL-3.0). Every deb is sha256-pinned in debs-<abi>.txt — the full
+# New inputs: Termux packages.termux.dev apt stable repo, ffmpeg 9.1 (GPL-3.0):
+# the first Termux build carrying the upstream RTSP redirect-loop fix for
+# CVE-2026-107696 (f5d4fd186c68) and the SampleRate SDP validation fix
+# (a7b20ee10335), both missing from n9.0.2.
+# Every deb is sha256-pinned in debs-<abi>.txt — the full
 # apt dependency closure of the ffmpeg package, so a broken/partial update
 # can't silently drift. Runtime content is the ELF DT_NEEDED closure of the
 # ffmpeg+ffprobe binaries plus their dependency .so trees: all formats,
@@ -30,7 +29,7 @@
 # ABIs: arm64-v8a + x86_64 only (matches the patched python runtime AAR).
 #
 # Requires: bash, python3, curl, ar (binutils), tar, sha256sum, readelf,
-#           zip + unzip. First run ./build-ffmpeg-deb.sh for both patched debs.
+#           zip + unzip.
 # Usage: ./build-ffmpeg-aar.sh            # writes libs/hench-ffmpeg-runtime.aar
 set -euo pipefail
 
@@ -58,22 +57,9 @@ build_abi() {  # $1=deb manifest suffix  $2=aar jni abi dir
     local ddeb="$WORK/debs-$key" dext="$WORK/ext-$aarabi" dstage="$WORK/stage-$aarabi"
     mkdir -p "$ddeb" "$dext"
 
-    # Never fall back to the unpatched upstream FFmpeg binary.
-    local debabi="$key"
-    [ "$key" != arm64 ] || debabi=aarch64
-    local override="${FFMPEG_DEB_DIR:-$HERE/out}/ffmpeg_9.0.2-1_$debabi.deb"
-    [ -s "$override" ] || {
-        echo "Missing $override; run ./build-ffmpeg-deb.sh first" >&2
-        exit 1
-    }
     while IFS=$'\t' read -r pkg ver fn sha; do
         [[ "$pkg" =~ ^# ]] && continue
         local deb="$ddeb/$(basename "$fn")"
-        if [ "$pkg" = ffmpeg ]; then
-            cp "$override" "$deb"
-            echo "using patched ffmpeg deb: $override ($(sha256sum "$deb" | cut -d' ' -f1))"
-            continue
-        fi
         [ -f "$deb" ] || curl -fsSL -o "$deb" "$REPO/$fn"
         echo "$sha  $deb" | sha256sum -c - >/dev/null || {
             echo "checksum FAILED: $pkg ($fn)"; exit 1; }
@@ -212,22 +198,19 @@ PYEOF
 
     # provenance + notices inside the runtime zip
     mkdir -p "$dstage/usr/share/ffmpeg-runtime"
-    { awk -F'\t' '!/^#/ && $1!="ffmpeg" {printf "%s %s  deb sha256:%s\n", $1, $2, $4}' "$tsv"
-      printf "ffmpeg 9.0.2-1  locally rebuilt (see SOURCES.txt) deb sha256:%s\n" \
-          "$(sha256sum "$override" | cut -d' ' -f1)"
-    } > "$dstage/usr/share/ffmpeg-runtime/PACKAGES.txt"
+    awk -F'\t' '!/^#/ {printf "%s %s  deb sha256:%s\n", $1, $2, $4}' "$tsv" \
+        > "$dstage/usr/share/ffmpeg-runtime/PACKAGES.txt"
     cat > "$dstage/usr/share/ffmpeg-runtime/SOURCES.txt" <<EOF
-ffmpeg 9.0.2 + security backports (GPL-3.0)
-  recipe: https://github.com/termux/termux-packages/blob/6ca3c4716a8640622de2ae42d035e5c97a519739/packages/ffmpeg/build.sh
-  source: https://www.ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz
-          sha256 8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e
-  backports (required; built by hench/native-ffmpeg/build-ffmpeg-deb.sh):
-    rtsp-redirect-limit.patch      CVE-2026-107696 (upstream f5d4fd186c68)
-    rtsp-samplerate-validate.patch upstream a7b20ee10335
-  both from https://github.com/FFmpeg/FFmpeg master, applied in order to n9.0.2.
-Binaries: dependency libs are Termux termux-main stable repo
-(packages.termux.dev), pinned per-ABI in hench/native-ffmpeg/debs-*.txt; the
-ffmpeg deb itself is the required patched local rebuild.
+ffmpeg 9.1 (GPL-3.0), Termux termux-main prebuilt package
+  source: https://www.ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+          sha256 1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
+  recipe: https://github.com/termux/termux-packages/blob/master/packages/ffmpeg/build.sh
+  Includes the upstream fixes for CVE-2026-107696 (f5d4fd186c68, RTSP
+  redirect loop) and a7b20ee10335 (SampleRate SDP validation); n9.0.2 needed
+  them backported.
+Binaries: every package, ffmpeg included, is from the Termux termux-main
+stable repo (packages.termux.dev), sha256-pinned per ABI in
+hench/native-ffmpeg/debs-*.txt.
 Each package's build.sh lives under packages/<name>/ in termux-packages;
 upstream source URLs are in those recipes. Wrapper classes from
 io.github.junkfood02.youtubedl-android :ffmpeg:0.18.1 (GPL-3.0, com.yausername.ffmpeg).

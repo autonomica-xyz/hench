@@ -24,8 +24,6 @@ native-python/out/
 native-curl/work/
 native-curl/out/
 native-ffmpeg/work/
-native-ffmpeg/out/
-native-ffmpeg/work-deb/
 native-spark/vendor/
 native-spark/work/
 native-spark/out/
