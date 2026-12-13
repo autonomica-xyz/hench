@@ -29,7 +29,7 @@ object PythonPackageManager {
     private const val CFFI_BACKEND = "_cffi_backend.cpython-314-aarch64-linux-android.so"
 
     /** Current yt-dlp version bundled as asset */
-    private const val BUNDLED_YTDLP_VERSION = "2026.08.19"
+    private const val BUNDLED_YTDLP_VERSION = "2026.12.12"
 
     /**
      * Install all bundled Python packages and update yt-dlp.
